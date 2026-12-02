@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}<section class="panel narrow">
+    <h1>{{ 'Тіркелу' if register else 'Аккаунтқа кіру' }}</h1>
+    <form method="post" class="stack"><input type="hidden" name="csrf" value="{{ session.csrf }}">{% if register
+        %}<label>Аты-жөні<input name="name" required maxlength="150"></label>{% endif %}<label>Email<input type="email"
+                name="email" required maxlength="150"></label><label>Құпиясөз<input type="password" name="password"
+                required {% if register %}minlength="8" {% endif %}></label><button>{{ 'Тіркелу' if register else 'Кіру'
+            }}</button></form>
+    <p><a href="{{ url_for('login' if register else 'register') }}">{{ 'Аккаунтым бар' if register else 'Жаңа аккаунт
+            ашу' }}</a></p>
+</section>{% endblock %}

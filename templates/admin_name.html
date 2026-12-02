@@ -1,0 +1,16 @@
+{% extends 'admin_layout.html' %}
+{% block title %}{{ 'Авторды өңдеу' if section == 'authors' else 'Санатты өңдеу' }}{% endblock %}
+{% block content %}
+<section class="admin-surface admin-form">
+  <h1>{{ self.title() }}</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>{{ 'Автордың аты-жөні' if section == 'authors' else 'Санат атауы' }}
+      <input name="name" value="{{ item.name }}" maxlength="{{ limit }}" required>
+    </label>
+    <div class="admin-actions">
+      <button>Сақтау</button><a class="btn secondary" href="{{ url_for('admin', section=section) }}">Бас тарту</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

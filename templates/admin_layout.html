@@ -1,0 +1,28 @@
+{% from 'icons.html' import icon %}
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Басқару панелі{% endblock %} · e-Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin') }}">e<span>Library</span></a>
+    <nav aria-label="Басқару бөлімдері">
+      {% for key, (label, symbol) in admin_sections.items() %}
+        {% if g.user.role == 'admin' or key not in ('users', 'reviews') %}
+        <a href="{{ url_for('admin', section=key) }}"{% if section == key %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+        {% endif %}
+      {% endfor %}
+      <a class="admin-return" href="{{ url_for('index') }}">{{ icon('back') }}<span>Басты сайтқа оралу</span></a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    {% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

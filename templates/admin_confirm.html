@@ -1,0 +1,13 @@
+{% extends 'admin_layout.html' %}
+{% block title %}Өшіруді растау{% endblock %}
+{% block content %}
+<section class="admin-surface admin-form">
+  <h1>Өшіруді растау</h1>
+  <p>«{{ name }}» жазбасын өшіргіңіз келе ме?</p>
+  <form method="post" action="{{ submit_url }}" class="admin-actions">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button class="danger">Өшіру</button>
+    <a class="btn secondary" href="{{ url_for('admin', section=section) }}">Бас тарту</a>
+  </form>
+</section>
+{% endblock %}

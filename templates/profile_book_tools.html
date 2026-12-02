@@ -1,0 +1,41 @@
+{% from 'icons.html' import icon %}
+{% set status_labels = {'reading': 'Оқып жатырмын', 'planned': 'Кейін оқимын', 'completed': 'Оқып бітірдім'} %}
+<div class="profile-book-tools">
+  {% if b.status is defined %}
+    <p class="book-reading-status">{{ status_labels[b.status] }}</p>
+    {% if b.status == 'reading' %}
+      {% set percent = b.percent or 0 %}
+      <div class="reading-meter">
+        <progress value="{{ percent }}" max="100" aria-label="Оқу прогресі"></progress>
+        <span>{{ percent }}%</span>
+      </div>
+      <p class="muted reading-position">{{ b.last_chapter or (('Бет ' ~ b.page) if b.page else 'Оқу әлі басталмады') }}</p>
+    {% endif %}
+  {% endif %}
+  {% if section in ('purchases', 'reading') and (b.is_free or b.id in owned) %}
+  <a class="resume-link" href="{{ url_for('read_book', id=b.id) }}">{{ icon('read') }} {{ 'Оқуды жалғастыру' if section == 'reading' else 'Онлайн оқу' }}</a>
+  {% endif %}
+  <div class="book-tools-row">
+    {% set favorite = b.id in favorites %}
+    {% set favorite_label = 'Сүйікті кітаптардан алу' if favorite else 'Сүйікті кітаптарға қосу' %}
+    <form method="post" action="{{ url_for('book_action', id=b.id, action='unfavorite' if favorite else 'favorite') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="section" value="{{ section }}">
+      <button class="reader-icon{% if favorite %} is-saved{% endif %}" title="{{ favorite_label }}" aria-label="{{ favorite_label }}">{{ icon('heart') }}</button>
+    </form>
+    {% if b.status is defined %}
+    <form method="post" action="{{ url_for('book_action', id=b.id, action='library-remove') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="section" value="{{ section }}">
+      <button class="reader-icon reader-icon-danger" title="Жеке кітапханадан алу" aria-label="Жеке кітапханадан алу">{{ icon('trash') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  <details class="status-chooser">
+    <summary title="Оқу күйін өзгерту">{{ icon('bookmark') }} Оқу күйі</summary>
+    <form method="post" action="{{ url_for('book_action', id=b.id, action='library-status') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="section" value="{{ section }}">
+      {% for key, label in status_labels.items() %}
+      <button name="status" value="{{ key }}"{% if b.status is defined and b.status == key %} disabled{% endif %}>{{ label }}</button>
+      {% endfor %}
+    </form>
+  </details>
+</div>

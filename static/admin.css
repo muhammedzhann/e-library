@@ -1,0 +1,419 @@
+.admin-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    background: #f3f6f2;
+}
+
+.admin-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: 100vh;
+    padding: 24px 14px;
+    background: #fff;
+}
+
+.admin-sidebar .brand {
+    display: inline-block;
+    margin: 0 12px 24px;
+}
+
+.admin-sidebar nav {
+    display: grid;
+    gap: 4px;
+}
+
+.admin-sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: #50665b;
+    font-size: 14px;
+}
+
+.admin-sidebar nav svg {
+    flex: 0 0 20px;
+}
+
+.admin-sidebar nav a:hover {
+    background: #f0f5ef;
+    text-decoration: none;
+}
+
+.admin-sidebar nav a[aria-current="page"] {
+    background: #e4efe5;
+    color: var(--green);
+    font-weight: 700;
+}
+
+.admin-sidebar .admin-return {
+    margin-top: 12px;
+}
+
+.admin-main {
+    width: 100%;
+    min-width: 0;
+    max-width: 1600px;
+    padding: clamp(18px, 3vw, 42px);
+    margin-inline: auto;
+}
+
+.admin-main h1 {
+    font-size: clamp(26px, 3.4vw, 40px);
+    margin-bottom: 12px;
+}
+
+.admin-main h2 {
+    font-size: 19px;
+    margin: 0 0 12px;
+}
+
+.admin-heading,
+.admin-toolbar,
+.admin-actions,
+.admin-pagination,
+.admin-pagination nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-heading {
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.admin-heading h1 {
+    margin: 0;
+}
+
+.admin-main button,
+.admin-main .btn,
+.admin-main input,
+.admin-main select,
+.admin-main textarea {
+    font-size: 14px;
+    padding: 7px 11px;
+}
+
+.admin-toolbar {
+    align-items: end;
+    margin-bottom: 16px;
+}
+
+.admin-toolbar label {
+    display: grid;
+    gap: 4px;
+    flex: 0 1 240px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-metrics,
+.admin-rankings,
+.admin-form-grid {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    margin-bottom: 20px;
+}
+
+.admin-metric,
+.admin-surface,
+.admin-table-wrap {
+    border-radius: 12px;
+    background: #fff;
+}
+
+.admin-metric,
+.admin-surface {
+    padding: 18px;
+}
+
+.admin-metric {
+    display: grid;
+    gap: 4px;
+}
+
+.admin-metric svg {
+    color: var(--green);
+    margin-bottom: 4px;
+}
+
+.admin-metric span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.admin-metric strong {
+    font-size: clamp(20px, 2.4vw, 28px);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-metric-sales strong {
+    font-size: clamp(18px, 1.6vw, 23px);
+}
+
+.admin-rankings,
+.admin-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-ranking {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.admin-ranking li {
+    padding-block: 6px;
+}
+
+.admin-ranking strong {
+    float: right;
+    margin-left: 8px;
+    color: var(--muted);
+}
+
+.admin-table-wrap {
+    overflow: auto;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 8px 12px;
+    border-color: #edf1eb;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background: #e9f1e9;
+    color: #345849;
+    white-space: nowrap;
+}
+
+.admin-books-table {
+    min-width: 760px;
+    overflow-wrap: normal;
+}
+
+.admin-table tbody tr:hover {
+    background: #f7faf6;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-cover {
+    display: block;
+    width: 34px;
+    height: 49px;
+    object-fit: contain;
+    border-radius: 4px;
+    background: #edf2e9;
+}
+
+.admin-cover-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--green);
+}
+
+.admin-book-name {
+    font-weight: 650;
+}
+
+.admin-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #edf1ee;
+    color: #486054;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.admin-badge-green {
+    color: #24543d;
+    background: #e2f0e5;
+}
+
+.admin-table .admin-actions {
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+
+.admin-main .admin-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    flex: 0 0 34px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #3b6654;
+    vertical-align: middle;
+}
+
+.admin-main .admin-icon-pencil { color: #295fa6; }
+.admin-main .admin-icon-trash { color: #a4333c; }
+.admin-main .admin-icon:hover { background: #e9f2ec; }
+.admin-main .admin-icon-pencil:hover { background: #e9f0fb; }
+.admin-main .admin-icon-trash:hover { background: #fae9ea; }
+
+.admin-main :focus-visible,
+.admin-sidebar :focus-visible {
+    outline: 2px solid #437d62;
+    outline-offset: 2px;
+}
+
+.admin-nowrap {
+    white-space: nowrap;
+}
+
+.admin-review-text {
+    min-width: 170px;
+    max-width: 38rem;
+    white-space: pre-wrap;
+}
+
+.admin-pagination {
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.admin-pagination nav a {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #e7efe7;
+}
+
+.admin-form {
+    max-width: 740px;
+}
+
+.admin-form .admin-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .admin-sidebar nav a,
+    .admin-main .btn,
+    .admin-main button,
+    .admin-main .admin-icon {
+        transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .admin-main :is(.btn, button, .admin-icon):active {
+        transform: translateY(1px);
+    }
+}
+
+@media (max-width: 920px) {
+    .admin-shell {
+        grid-template-columns: 190px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 690px) {
+    .admin-shell,
+    .admin-rankings {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-sidebar {
+        position: static;
+        min-height: 0;
+        padding: 12px 14px;
+    }
+
+    .admin-sidebar .brand {
+        margin: 0 8px 8px;
+    }
+
+    .admin-sidebar nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-sidebar nav a {
+        padding: 6px;
+    }
+
+    .admin-sidebar .admin-return {
+        margin-top: 0;
+    }
+
+    .admin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-books-table {
+        min-width: 0;
+    }
+
+    .admin-books-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .admin-books-table,
+    .admin-books-table tbody {
+        display: block;
+    }
+
+    .admin-books-table tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "cover title id"
+            "cover author author"
+            "genre genre status"
+            "price actions actions";
+        align-items: center;
+        gap: 4px 10px;
+        padding: 12px;
+        border-bottom: 1px solid #edf1eb;
+    }
+
+    .admin-books-table tbody tr:last-child { border-bottom: 0; }
+
+    .admin-books-table td {
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-books-table td:nth-child(1) { grid-area: id; color: var(--muted); }
+    .admin-books-table td:nth-child(2) { grid-area: cover; }
+    .admin-books-table td:nth-child(3) { grid-area: title; }
+    .admin-books-table td:nth-child(4) { grid-area: author; color: var(--muted); }
+    .admin-books-table td:nth-child(5) { grid-area: genre; }
+    .admin-books-table td:nth-child(6) { grid-area: price; }
+    .admin-books-table td:nth-child(7) { grid-area: status; justify-self: end; }
+    .admin-books-table td:nth-child(8) { grid-area: actions; justify-self: end; }
+    .admin-books-table td[colspan] { grid-area: auto / 1 / auto / -1; }
+
+    .admin-books-table td:nth-child(1):not([colspan])::before {
+        content: "#";
+    }
+}

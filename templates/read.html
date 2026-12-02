@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Оқу: {{ b.title }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('book', id=b.id) }}">← Кітап бетіне</a>
+<div class="reader {{ progress.theme }}">
+  <aside class="reader-chapters">
+    <h2>Тараулар</h2>
+    {% for item in chapters %}
+      <form method="post">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <input type="hidden" name="chapter_id" value="{{ item.id }}">
+        <input type="hidden" name="page" value="{{ loop.index }}">
+        <input type="hidden" name="percent" value="{{ ((loop.index0 / (chapters|length or 1)) * 100)|round|int }}">
+        <button class="chapter {% if chapter and chapter.id==item.id %}active{% endif %}">{{ item.position }}. {{ item.title }}</button>
+      </form>
+    {% else %}
+      <p>Тараулар қосылмаған.</p>
+    {% endfor %}
+  </aside>
+  <article class="reader-page" style="font-size: {{ progress.font_size }}px">
+    <h1>{{ b.title }}</h1>
+    {% if chapter %}<h2>{{ chapter.title }}</h2>{% endif %}
+    {% if text %}<div class="book-text">{{ text }}</div>{% else %}<p>Кітап мәтіні тіркелмеген.</p>{% endif %}
+  </article>
+</div>
+<section class="reader-controls panel">
+  <form method="post" class="filter">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% if chapter %}<input type="hidden" name="chapter_id" value="{{ chapter.id }}">{% endif %}
+    <label>Бет <input type="number" name="page" min="1" value="{{ progress.page }}"></label>
+    <label>Прогресс (%) <input type="number" name="percent" min="0" max="100" value="{{ progress.percent }}"></label>
+    <label>Қаріп <input type="number" name="font_size" min="14" max="28" value="{{ progress.font_size }}"></label>
+    <label>Режим
+      <select name="theme">
+        <option value="light" {% if progress.theme=='light' %}selected{% endif %}>Жарық</option>
+        <option value="dark" {% if progress.theme=='dark' %}selected{% endif %}>Қараңғы</option>
+        <option value="sepia" {% if progress.theme=='sepia' %}selected{% endif %}>Сепия</option>
+      </select>
+    </label>
+    <button>Сақтау</button>
+  </form>
+  <p>Прогресс: <strong>{{ progress.percent }}%</strong></p>
+  <form method="post" action="{{ url_for('complete_reading', id=b.id) }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button>Кітапты оқып бітірдім</button>
+  </form>
+</section>
+{% endblock %}

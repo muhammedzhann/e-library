@@ -1,0 +1,16 @@
+CREATE DATABASE IF NOT EXISTS elibrary CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE elibrary;
+CREATE TABLE IF NOT EXISTS roles (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(30) UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS users (id INT PRIMARY KEY AUTO_INCREMENT, full_name VARCHAR(150) NOT NULL, email VARCHAR(150) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL, role_id INT NOT NULL DEFAULT 1, FOREIGN KEY(role_id) REFERENCES roles(id));
+CREATE TABLE IF NOT EXISTS categories (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(100) UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS authors (id INT PRIMARY KEY AUTO_INCREMENT, full_name VARCHAR(150) UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS books (id INT PRIMARY KEY AUTO_INCREMENT, title VARCHAR(255) NOT NULL, category_id INT NOT NULL, published_year INT, description TEXT, pdf_path VARCHAR(255), cover_path VARCHAR(255), text_path VARCHAR(255), language VARCHAR(50) NOT NULL DEFAULT 'Қазақ', license_name VARCHAR(150), source_url VARCHAR(500), price_kzt DECIMAL(10,2) NOT NULL DEFAULT 0, is_free TINYINT(1) NOT NULL DEFAULT 1, average_rating DECIMAL(3,2) NOT NULL DEFAULT 0, FOREIGN KEY(category_id) REFERENCES categories(id));
+CREATE TABLE IF NOT EXISTS book_authors (book_id INT NOT NULL, author_id INT NOT NULL, PRIMARY KEY(book_id,author_id), FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE, FOREIGN KEY(author_id) REFERENCES authors(id));
+CREATE TABLE IF NOT EXISTS favorites (user_id INT NOT NULL, book_id INT NOT NULL, PRIMARY KEY(user_id,book_id), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS reviews (id INT PRIMARY KEY AUTO_INCREMENT, user_id INT NOT NULL, book_id INT NOT NULL, rating TINYINT NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at DATETIME NULL DEFAULT NULL, UNIQUE(user_id,book_id), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS borrowings (id INT PRIMARY KEY AUTO_INCREMENT, user_id INT NOT NULL, book_id INT NOT NULL, borrowed_at DATETIME DEFAULT CURRENT_TIMESTAMP, returned_at DATETIME NULL, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE);
+INSERT IGNORE INTO roles(id,name) VALUES (1,'reader'),(2,'librarian'),(3,'admin');
+INSERT IGNORE INTO categories(id,name) VALUES (1,'Қазақ әдебиеті'),(2,'Ғылым'),(3,'Бағдарламалау'),(4,'Тарих');
+INSERT IGNORE INTO authors(id,full_name) VALUES (1,'Мұхтар Әуезов'),(2,'Абай Құнанбайұлы'),(3,'Ілияс Есенберлин'),(4,'Жүсіпбек Аймауытов');
+INSERT IGNORE INTO books(id,title,category_id,published_year,description) VALUES (1,'Абай жолы',1,1942,'Абайдың өмірі мен қазақ қоғамын суреттейтін роман-эпопея.'),(2,'Қара сөздер',1,NULL,'Абайдың адамгершілік және білім туралы ойлары.'),(3,'Көшпенділер',4,NULL,'Қазақ халқының тарихы туралы трилогия.'),(4,'Ақбілек',1,1927,'Қазақ әдебиетіндегі әлеуметтік-психологиялық роман.');
+INSERT IGNORE INTO book_authors VALUES (1,1),(2,2),(3,3),(4,4);

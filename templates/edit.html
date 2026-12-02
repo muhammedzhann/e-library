@@ -1,0 +1,30 @@
+{% extends 'admin_layout.html' %}
+{% set section = 'books' %}
+{% block title %}{{ 'Кітапты өңдеу' if b else 'Кітап қосу' }}{% endblock %}
+{% block content %}
+<section class="admin-surface admin-form">
+  <h1>{{ self.title() }}</h1>
+  <form class="stack" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Атауы<input name="title" required maxlength="255" value="{{ b.title if b else '' }}"></label>
+    <label>Авторлар (үтір арқылы)<input name="authors" required value="{{ (b.authors or '') if b else '' }}"></label>
+    <div class="admin-form-grid">
+      <label>Санат<select name="category" required>{% for c in categories %}
+        <option value="{{ c.id }}" {% if b and b.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}</select></label>
+      <label>Шыққан жылы<input type="number" name="year" min="1" max="2100" value="{{ (b.published_year or '') if b else '' }}"></label>
+      <label>Тілі<input name="language" maxlength="50" value="{{ b.language if b else 'Қазақ' }}"></label>
+      <label>Бағасы (₸)<input type="number" name="price" min="0" max="99999999.99" step="0.01" value="{{ b.price_kzt if b else '0' }}"></label>
+    </div>
+    <label>Сипаттама<textarea name="description">{{ (b.description or '') if b else '' }}</textarea></label>
+    <label class="admin-checkbox"><input type="checkbox" name="is_free" value="1" {% if not b or b.is_free %}checked{% endif %}> Тегін ашық кітап</label>
+    <label>PDF (25 МБ дейін)<input type="file" name="pdf" accept="application/pdf"></label>
+    <label>Мәтін файлы (.txt)<input type="file" name="text" accept=".txt,text/plain"></label>
+    <label>Мұқаба суреті<input type="file" name="cover" accept="image/*"></label>
+    {% if b and b.pdf_path %}<p class="muted">Жаңа файл таңдалмаса, бұрынғы PDF сақталады.</p>{% endif %}
+    <div class="admin-actions">
+      <button>Сақтау</button><a class="btn secondary" href="{{ url_for('admin', section='books') }}">Бас тарту</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

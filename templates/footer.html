@@ -1,0 +1,50 @@
+{% from "icons.html" import icon %}
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer-grid">
+      <section>
+        <h2><a class="site-footer-brand" href="{{ url_for('index') }}">{{ icon('read') }} e-Library</a></h2>
+        <p class="site-footer-description">Білімге бастайтын цифрлық кітапхана. Сүйікті кітаптарыңызды кез келген уақытта, кез келген жерде оқыңыз.</p>
+      </section>
+      <nav aria-labelledby="footer-navigation">
+        <h2 id="footer-navigation">Навигация</h2>
+        <ul>
+          {% for target, label in [('index', 'Басты бет'), ('catalog', 'Кітапхана'), ('profile', 'Жеке кабинет'), ('cart', 'Себет')] %}
+            <li><a href="{{ url_for(target) }}"{% if request.endpoint == target %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-information">
+        <h2 id="footer-information">Ақпарат</h2>
+        <ul>
+          {% for target, label in [('about', 'Біз туралы'), ('faq', 'Жиі қойылатын сұрақтар'), ('terms', 'Пайдалану шарттары'), ('privacy', 'Құпиялылық саясаты')] %}
+            <li><a href="{{ url_for('information', page=target) }}"{% if request.endpoint == 'information' and request.view_args.page == target %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <section>
+        <h2>Байланыс</h2>
+        {% set contacts = footer_contacts %}
+        {% if contacts.email or contacts.phone or contacts.location %}
+          <address>
+            <ul>
+              {% if contacts.email %}<li>{{ icon('mail') }} <a href="mailto:{{ contacts.email }}">{{ contacts.email }}</a></li>{% endif %}
+              {% if contacts.phone %}<li>{{ icon('phone') }} <a href="tel:{{ contacts.phone | replace(' ', '') | replace('(', '') | replace(')', '') | replace('-', '') }}">{{ contacts.phone }}</a></li>{% endif %}
+              {% if contacts.location %}<li>{{ icon('location') }} <span>{{ contacts.location }}</span></li>{% endif %}
+            </ul>
+          </address>
+        {% endif %}
+        {% if contacts.instagram or contacts.telegram or contacts.whatsapp %}
+          <ul class="site-footer-social" aria-label="Әлеуметтік желілер">
+            {% for platform, label in [('instagram', 'Instagram'), ('telegram', 'Telegram'), ('whatsapp', 'WhatsApp')] %}
+              {% if contacts[platform] %}<li><a href="{{ contacts[platform] }}" aria-label="{{ label }}">{{ icon(platform) }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        {% elif not (contacts.email or contacts.phone or contacts.location) %}
+          <p>Байланыс деректері әлі жарияланбаған.</p>
+        {% endif %}
+      </section>
+    </div>
+    <p class="site-footer-copyright">© {{ footer_year }} e-Library. Барлық құқықтар қорғалған.</p>
+  </div>
+</footer>

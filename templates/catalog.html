@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Кітапхана{% endblock %}
+{% block content %}
+<h1>Кітапхана</h1>
+<nav class="shelf-tabs" aria-label="Кітаптар топтамасы">
+  {% for key,label in views.items() %}
+  <a href="{{ url_for('catalog', view=key, q=q or none, category=cat, language=language or none) }}"{% if mode == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+<form class="catalog-filters" method="get" action="{{ url_for('catalog') }}">
+  <input type="hidden" name="view" value="{{ mode }}">
+  <input class="catalog-search" type="search" name="q" value="{{ q }}" aria-label="Атау немесе автор" placeholder="Атау немесе автор">
+  <select name="category" aria-label="Жанр">
+    <option value="">Барлық жанрлар</option>
+    {% for c in categories %}<option value="{{ c.id }}" {% if cat == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <select name="language" aria-label="Тіл">
+    <option value="">Барлық тілдер</option>
+    {% for item in languages %}<option value="{{ item.language }}" {% if language == item.language %}selected{% endif %}>{{ item.language }}</option>{% endfor %}
+  </select>
+  <button>Іздеу</button>
+  {% if q or cat is not none or language %}<a href="{{ url_for('catalog', view=mode) }}">Тазалау</a>{% endif %}
+</form>
+<p class="muted catalog-count">{{ books|length }} кітап</p>
+{% include 'cards.html' %}
+{% endblock %}

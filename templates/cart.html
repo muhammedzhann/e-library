@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block title %}Себет{% endblock %}
+{% block content %}
+<h1>Себет</h1>
+{% if items %}
+<div class="checkout-grid">
+  <ul class="cart-list">
+    {% for item in items %}
+    <li class="cart-item">
+      <a class="cart-cover" href="{{ url_for('book', id=item.id) }}" aria-label="{{ item.title }}">
+        {% if item.cover_path %}<img src="{{ url_for('uploaded_file', filename=item.cover_path) }}" alt="">
+        {% else %}{{ icon('book') }}{% endif %}
+      </a>
+      <div class="cart-book">
+        <a href="{{ url_for('book', id=item.id) }}">{{ item.title }}</a>
+        <p class="muted">{{ item.authors or 'Автор көрсетілмеген' }}</p>
+      </div>
+      <strong class="cart-price">{{ '%.2f'|format(item.price_kzt) }} ₸</strong>
+      <form method="post" action="{{ url_for('cart_remove', id=item.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button class="reader-icon reader-icon-danger" title="Себеттен алып тастау" aria-label="{{ item.title }} — себеттен алып тастау">{{ icon('trash') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <section class="checkout-summary" aria-labelledby="checkout-heading">
+    <h2 id="checkout-heading">Тапсырыс</h2>
+    <dl>
+      <div><dt>Кітап саны</dt><dd>{{ items|length }}</dd></div>
+      <div><dt>Аралық сома</dt><dd>{{ '%.2f'|format(total) }} ₸</dd></div>
+      <div class="checkout-total"><dt>Жалпы сома</dt><dd>{{ '%.2f'|format(total) }} ₸</dd></div>
+    </dl>
+    <form method="post" action="{{ url_for('checkout') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <button>Тапсырысты рәсімдеу</button>
+    </form>
+    <p class="muted">Сынақ төлемі. Нақты ақша алынбайды.</p>
+  </section>
+</div>
+{% else %}
+<div class="reader-empty">
+  {{ icon('bag') }}
+  <h2>Себетіңіз бос</h2>
+  <a class="btn" href="{{ url_for('catalog') }}">Кітапханаға өту</a>
+</div>
+{% endif %}
+{% endblock %}

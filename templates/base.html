@@ -1,0 +1,37 @@
+{% from "icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}e-Library{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='reader-ui.css') }}">
+</head>
+<body{% if show_public_footer %} class="public-layout"{% endif %}>
+  <header>
+    <nav class="wrap nav">
+      <a class="brand" href="{{ url_for('index') }}">e<span>Library</span></a>
+      {% set endpoint = request.endpoint %}
+      <div class="links">
+        <a href="{{ url_for('index') }}"{% if endpoint == 'index' %} aria-current="page"{% endif %}>Басты бет</a>
+        <a href="{{ url_for('catalog') }}"{% if endpoint in ('catalog', 'book', 'read_book') %} aria-current="page"{% endif %}>Кітапхана</a>
+        <a href="{{ url_for('cart') }}"{% if endpoint in ('cart', 'checkout_success') %} aria-current="page"{% endif %}>
+          {{ icon('bag') }} Себет{% if cart_count %}<span class="nav-count">{{ cart_count }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('profile') }}"{% if endpoint == 'profile' %} aria-current="page"{% endif %}>{{ icon('author') }} Жеке кабинет</a>
+        {% if g.user and g.user.role in ('admin','librarian') %}
+          <a href="{{ url_for('admin') }}">Басқару</a>
+        {% elif not g.user %}
+          <a href="{{ url_for('login') }}"{% if endpoint == 'login' %} aria-current="page"{% endif %}>Кіру</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="wrap">
+    {% for message in get_flashed_messages() %}<div class="notice">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if show_public_footer %}{% include 'footer.html' %}{% endif %}
+</body>
+</html>

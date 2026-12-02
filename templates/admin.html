@@ -1,0 +1,144 @@
+{% extends 'admin_layout.html' %}
+{% from 'icons.html' import icon, action %}
+{% block title %}{{ admin_sections[section][0] }}{% endblock %}
+{% block content %}
+<div class="admin-heading">
+  <h1>{{ admin_sections[section][0] }}</h1>
+  {% if section in ('dashboard', 'books') %}<a class="btn" href="{{ url_for('edit') }}">+ Кітап қосу</a>{% endif %}
+</div>
+{% if section == 'dashboard' %}
+<div class="admin-metrics">
+  {% for key, label, symbol in [
+    ('books', 'Кітаптар', 'book'), ('users', 'Пайдаланушылар', 'users'),
+    ('authors', 'Авторлар', 'author'), ('orders', 'Тапсырыстар', 'orders'),
+    ('reviews', 'Пікірлер', 'reviews'), ('revenue', 'Жалпы сатылым', 'sales')
+  ] %}
+  <div class="admin-metric{% if key == 'revenue' %} admin-metric-sales{% endif %}">
+    {{ icon(symbol) }}
+    <span>{{ label }}</span>
+    <strong>{{ '%.2f ₸'|format(stats[key]) if key == 'revenue' else stats[key] }}</strong>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if section in ('dashboard', 'statistics') %}
+<div class="admin-rankings">
+  {% for heading, items in rankings %}
+  <section class="admin-surface">
+    <h2>{{ heading }}</h2>
+    <ol class="admin-ranking">
+    {% for item in items %}
+      <li><a href="{{ url_for('book', id=item.id) }}">{{ item.title }}</a><strong>{{ item.total }}</strong></li>
+    {% else %}
+      <li class="muted">Әзірге дерек жоқ.</li>
+    {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if section == 'books' %}
+<form class="admin-toolbar" method="get" action="{{ url_for('admin') }}">
+  <input type="hidden" name="section" value="books">
+  <label>Іздеу<input name="q" value="{{ q }}" placeholder="Кітап немесе автор"></label>
+  <label>Жанр<select name="category">
+    <option value="">Барлық жанрлар</option>
+    {% for category in categories %}
+    <option value="{{ category.id }}" {% if category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+    {% endfor %}
+  </select></label>
+  <button>Іздеу</button>
+  {% if q or category_id is not none %}<a href="{{ url_for('admin', section='books') }}">Тазалау</a>{% endif %}
+</form>
+{% elif section in ('authors', 'categories') %}
+<form class="admin-toolbar" method="post" action="{{ url_for('author' if section == 'authors' else 'category') }}">
+  <input name="csrf" type="hidden" value="{{ session.csrf }}">
+  <label>{{ 'Автордың аты-жөні' if section == 'authors' else 'Санат атауы' }}
+    <input name="name" maxlength="{{ 150 if section == 'authors' else 100 }}" required>
+  </label>
+  <button>Қосу</button>
+</form>
+{% endif %}
+
+{% if rows is defined %}
+{% set columns = {
+  'books': ['ID', 'Мұқаба', 'Атауы', 'Автор', 'Жанр', 'Бағасы', 'Күйі', 'Әрекеттер'],
+  'authors': ['Аты-жөні', 'Кітап саны', 'Әрекеттер'],
+  'categories': ['Атауы', 'Кітап саны', 'Әрекеттер'],
+  'users': ['Аты-жөні', 'Электрондық пошта', 'Рөлі', 'Әрекеттер'],
+  'reviews': ['Кітап', 'Оқырман', 'Баға', 'Пікір', 'Күні', 'Әрекеттер'],
+  'orders': ['Тапсырыс', 'Пайдаланушы', 'Сома', 'Күйі', 'Күні'],
+  'sales': ['Тапсырыс', 'Сатып алушы', 'Сома', 'Күйі', 'Күні']
+} %}
+{% set roles = {1: 'Оқырман', 2: 'Кітапханашы', 3: 'Әкімші'} %}
+{% set statuses = {'paid': 'Төленді', 'pending': 'Күтілуде', 'cancelled': 'Бас тартылды'} %}
+<div class="admin-table-wrap" tabindex="0" role="region" aria-label="{{ admin_sections[section][0] }}">
+  <table class="admin-table{% if section == 'books' %} admin-books-table{% endif %}">
+    <thead><tr>{% for label in columns[section] %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+      {% if section == 'books' %}
+      <td class="admin-nowrap">{{ row.id }}</td>
+      <td>{% if row.cover_path %}<img class="admin-cover" src="{{ url_for('uploaded_file', filename=row.cover_path) }}" alt="">
+        {% else %}<span class="admin-cover admin-cover-placeholder">{{ icon('book') }}</span>{% endif %}</td>
+      <td><a class="admin-book-name" href="{{ url_for('book', id=row.id) }}">{{ row.title }}</a></td>
+      <td>{{ row.authors or '—' }}</td><td>{{ row.category }}</td>
+      <td class="admin-nowrap">{{ '%.2f ₸'|format(0 if row.is_free else row.price_kzt) }}</td>
+      <td><span class="admin-badge{% if row.is_free %} admin-badge-green{% endif %}">{{ 'Тегін' if row.is_free else 'Ақылы' }}</span></td>
+      <td><div class="admin-actions">
+        {{ action(url_for('book', id=row.id), 'eye', 'Кітапты көру') }}
+        {{ action(url_for('edit', id=row.id), 'pencil', 'Кітапты өңдеу') }}
+        {{ action(url_for('confirm_book_delete', id=row.id), 'trash', 'Кітапты өшіру') }}
+      </div></td>
+      {% elif section in ('authors', 'categories') %}
+      <td>{{ row.full_name if section == 'authors' else row.name }}</td><td>{{ row.books }}</td>
+      <td><div class="admin-actions">
+        {{ action(url_for('edit_admin_name', section=section, id=row.id), 'pencil', 'Өңдеу') }}
+        {{ action(url_for('delete_admin_name', section=section, id=row.id), 'trash', 'Өшіру') }}
+      </div></td>
+      {% elif section == 'users' %}
+      <td>{{ row.full_name }}</td><td>{{ row.email }}</td><td>{{ roles.get(row.role_id, '—') }}</td>
+      <td>{% if row.id != g.user.id %}
+        <form class="admin-actions" method="post" action="{{ url_for('role', id=row.id) }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <select name="role" aria-label="Пайдаланушы рөлі">{% for value, label in roles.items() %}
+            <option value="{{ value }}" {% if row.role_id == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}</select><button class="secondary">Сақтау</button>
+        </form>
+        {% else %}Өз аккаунтыңыз{% endif %}</td>
+      {% elif section == 'reviews' %}
+      <td><a href="{{ url_for('book', id=row.book_id, _anchor='reviews') }}">{{ row.title }}</a></td>
+      <td>{{ row.full_name }}</td><td>{{ row.rating }}/5</td><td class="admin-review-text">{{ row.comment }}</td>
+      <td>{{ row.created_at.strftime('%d.%m.%Y') if row.created_at else '—' }}</td>
+      <td><form method="post" action="{{ url_for('admin_delete_review', book_id=row.book_id, review_id=row.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button class="admin-icon admin-icon-trash" title="Пікірді өшіру" aria-label="Пікірді өшіру">{{ icon('trash') }}</button>
+      </form></td>
+      {% else %}
+      <td class="admin-nowrap">{{ row.order_number }}</td><td>{{ row.full_name }}</td>
+      <td class="admin-nowrap">{{ '%.2f ₸'|format(row.total) }}</td>
+      <td><span class="admin-badge{% if row.status == 'paid' %} admin-badge-green{% endif %}">{{ statuses.get(row.status, '—') }}</span></td>
+      <td class="admin-nowrap">{{ row.created_at.strftime('%d.%m.%Y') }}</td>
+      {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="{{ columns[section]|length }}" class="muted">Жазба табылмады.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="admin-pagination">
+  <span class="muted">{{ total }} жазба</span>
+  {% if pages > 1 %}
+  <nav aria-label="Беттер">
+    {% if page > 1 %}<a href="{{ url_for('admin', page=page-1, **page_filters) }}">Алдыңғы</a>{% endif %}
+    <span aria-current="page">{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('admin', page=page+1, **page_filters) }}">Келесі</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}<section class="hero">
+    <div class="eyebrow">БІЛІМГЕ АШЫҚ ЖОЛ</div>
+    <h1>Кітап әлемі —<br>бір қадам жақын.</h1>
+    <p>Қазақ әдебиеті, ғылым және технология бойынша электронды кітаптарды іздеңіз, оқыңыз және таңдаулы тізіміңізді
+        құрыңыз.</p>
+    <form class="search" action="{{ url_for('catalog') }}"><input name="q"
+            placeholder="Кітап немесе автор атауы"><button>Іздеу</button></form>
+</section>
+<div class="stats">{% for key,label in [('books','Кітап'),('authors','Автор'),('categories','Санат')] %}<div><strong>{{
+            stats[key] }}</strong><span>{{ label }}</span></div>{% endfor %}</div>
+<div class="sectionhead">
+    <h2>Жаңа кітаптар</h2><a href="{{ url_for('catalog') }}">Барлық кітаптар →</a>
+</div>{% include 'cards.html' %}{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block title %}Жеке кабинет{% endblock %}
+{% block content %}
+<div class="profile-summary">
+  <span class="profile-avatar" aria-hidden="true">{{ g.user.full_name.strip()[:1]|upper or '?' }}</span>
+  <div class="profile-identity">
+    <h1>{{ g.user.full_name }}</h1>
+    <p class="muted">{{ g.user.email }}</p>
+  </div>
+  <a class="btn secondary profile-edit" href="{{ url_for('profile', section='settings') }}">{{ icon('pencil') }} Профильді өңдеу</a>
+  <dl class="profile-counts">
+    <div><dt>Кітаптарым</dt><dd>{{ counts.total }}</dd></div>
+    <div><dt>Оқып жатырмын</dt><dd>{{ counts.reading }}</dd></div>
+    <div><dt>Оқып бітірдім</dt><dd>{{ counts.completed }}</dd></div>
+  </dl>
+</div>
+<nav class="shelf-tabs profile-tabs" aria-label="Жеке кабинет бөлімдері">
+  {% for key, (label, symbol) in sections.items() %}
+  <a href="{{ url_for('profile', section=key) }}"{% if section == key %} aria-current="page"{% endif %}>{{ icon(symbol) }} {{ label }}</a>
+  {% endfor %}
+</nav>
+<section class="profile-shelf{% if section == 'reading' %} profile-reading{% endif %}" aria-labelledby="shelf-title">
+  <h2 id="shelf-title">{{ sections[section][0] }}</h2>
+  {% if section == 'settings' %}
+  <form class="stack account-form" method="post" action="{{ url_for('profile_settings') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Аты-жөні<input name="name" maxlength="150" required autocomplete="name" value="{{ g.user.full_name }}"></label>
+    <label>Электрондық пошта<input name="email" type="email" maxlength="150" required autocomplete="email" value="{{ g.user.email }}"></label>
+    <button>Сақтау</button>
+  </form>
+  <form method="post" action="{{ url_for('logout') }}" class="profile-logout">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary">Шығу</button>
+  </form>
+  {% elif section == 'orders' %}
+    {% set states = {'paid':'Төленді', 'pending':'Күтілуде', 'cancelled':'Бас тартылды'} %}
+    <ul class="order-list">
+    {% for order in orders %}
+      <li>
+        <div><strong>{{ order.order_number }}</strong><p>{{ order.books or '—' }}</p></div>
+        <div><strong>{{ '%.2f'|format(order.total) }} ₸</strong><p class="muted">{{ order.created_at.strftime('%d.%m.%Y') }} · {{ states.get(order.status, '—') }}</p></div>
+      </li>
+    {% else %}
+      <li class="muted">Әзірге тапсырыс жоқ.</li>
+    {% endfor %}
+    </ul>
+  {% elif books %}
+    {% set profile_cards = true %}
+    {% include 'cards.html' %}
+  {% else %}
+    <div class="reader-empty">
+      {{ icon(sections[section][1]) }}
+      <p>Бұл бөлімде әзірге кітап жоқ.</p>
+      <a class="btn secondary" href="{{ url_for('catalog') }}">Кітапханаға өту</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

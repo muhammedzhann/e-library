@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('catalog') }}">← Каталог</a>
+<div class="detail">
+  {% if b.cover_path %}<img class="cover-image large detail-cover" style="--book-cover-transition: book-cover-{{ b.id }}" src="{{ url_for('uploaded_file', filename=b.cover_path) }}" alt="{{ b.title }}">
+  {% else %}<div class="cover large detail-cover" style="--book-cover-transition: book-cover-{{ b.id }}"><span>{{ b.category }}</span><strong>{{ b.title }}</strong><small>{{ b.authors }}</small></div>{% endif %}
+  <section class="detail-copy">
+    <div class="eyebrow">{{ b.category }} · {{ b.language }}</div>
+    {% if b.pdf_path or b.text_path %}
+      <h1><a href="{{ url_for('pdf', id=b.id) }}" target="_blank" rel="noopener">{{ b.title }}</a></h1>
+    {% else %}
+      <h1>{{ b.title }}</h1>
+    {% endif %}
+    <p>{{ b.authors }} · {{ b.published_year or 'Жылы белгісіз' }}</p>
+    <p class="detail-description">{{ b.description or 'Сипаттама жоқ.' }}</p>
+    {% if b.license_name %}<p>Лицензия: {{ b.license_name }}</p>{% endif %}
+    <p class="price">{{ 'Тегін ашық кітабы' if b.is_free else ('%.0f'|format(b.price_kzt|float) ~ ' ₸') }}</p>
+    {% if g.user %}
+      <div class="actions">
+        {% if b.is_free or purchased %}<a class="btn" href="{{ url_for('read_book', id=b.id) }}">Онлайн оқу</a>{% endif %}
+        {% if b.pdf_path or b.text_path %}<a class="btn secondary" href="{{ url_for('pdf', id=b.id) }}" target="_blank">PDF оқу</a><a class="btn secondary" href="{{ url_for('pdf', id=b.id, download=1) }}">PDF жүктеу</a>{% endif %}
+        {% if not b.is_free and not purchased %}
+        <form method="post" action="{{ url_for('cart_add', id=b.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Себетке қосу</button></form>
+        <form method="post" action="{{ url_for('buy_now', id=b.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Сатып алу</button></form>
+        {% endif %}
+        {% for action,label in [('unfavorite' if fav else 'favorite','Таңдаулыдан алу' if fav else 'Таңдаулыға қосу'),('library-planned','Кейін оқимын'),('library-reading','Қазір оқимын'),('library-completed','Оқып бітірдім')] %}
+          <form method="post" action="{{ url_for('book_action', id=b.id, action=action) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary">{{ label }}</button></form>
+        {% endfor %}
+      </div>
+    {% else %}
+      <a class="btn" href="{{ url_for('login') }}">Оқу және сатып алу үшін кіру</a>
+    {% endif %}
+  </section>
+</div>
+<section class="panel" id="reviews" aria-labelledby="reviews-heading">
+  <h2 id="reviews-heading">Оқырман пікірлері</h2>
+  <p class="muted">Орташа баға {{ '%.2f'|format(review_stats.average) }}/5 · {{ review_stats.total }} пікір</p>
+  {% for r in reviews %}
+  <article class="review">
+    <header class="review-heading">
+      <span class="review-avatar" aria-hidden="true">{{ r.full_name.strip()[:1]|upper or '?' }}</span>
+      <div>
+        <strong>{{ r.full_name }}</strong>
+        {% if r.created_at %}
+          <time class="muted" datetime="{{ r.created_at.isoformat() }}">{{ r.created_at.strftime('%d.%m.%Y') }}</time>
+        {% else %}
+          <span class="muted">Жарияланған күні белгісіз</span>
+        {% endif %}
+      </div>
+    </header>
+    <p class="review-stars">
+      <span aria-hidden="true">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+      <span>{{ r.rating }}/5</span>
+    </p>
+    <p class="review-comment">{{ r.comment }}</p>
+    {% if g.user and r.user_id == g.user.id %}
+    <div class="actions">
+      <a class="btn secondary" href="{{ url_for('book', id=b.id, edit_review=1, _anchor='review-editor') }}">Өңдеу</a>
+      <form method="post" action="{{ url_for('delete_own_review', id=b.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button class="danger">Өшіру</button>
+      </form>
+    </div>
+    {% endif %}
+  </article>
+  {% else %}
+  <p>Әзірге пікірлер жоқ. Алғашқы пікірді сіз қалдырыңыз!</p>
+  {% endfor %}
+  {% if g.user and (not own_review or editing_review) %}
+  <form id="review-editor" method="post" class="stack review-editor" action="{{ url_for('save_review', id=b.id) }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <fieldset class="rating-picker">
+      <legend>Баға</legend>
+      {% for i in range(1, 6) %}
+      <label>
+        <input type="radio" name="rating" value="{{ i }}" aria-label="{{ i }} жұлдыз" required{% if editing_review and own_review.rating == i %} checked{% endif %}>
+        <span aria-hidden="true"></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <label>Пікір<textarea name="comment" required maxlength="2000">{{ own_review.comment if editing_review else '' }}</textarea></label>
+    <div class="actions">
+      <button>{{ 'Өзгерістерді сақтау' if editing_review else 'Пікірді жариялау' }}</button>
+      {% if editing_review %}<a href="{{ url_for('book', id=b.id, _anchor='reviews') }}">Бас тарту</a>{% endif %}
+    </div>
+  </form>
+  {% elif not g.user %}
+  <p><a href="{{ url_for('login') }}">Пікір қалдыру үшін кіріңіз</a></p>
+  {% endif %}
+</section>
+{% endblock %}
